@@ -1,0 +1,91 @@
+/* Tokens de design do SoMarket — Modo Claro (Creme/Verde) e Modo Escuro */
+:root {
+  /* Cores principais da marca */
+  --color-green-primary: #315c43;
+  --color-green-primary-hover: #244733;
+  --color-green-secondary: #6f9674;
+  --color-green-soft: #e5efe5;
+
+  /* Superfícies quentes em creme e verde suave */
+  --color-bg-page: #f7f3e9;
+  --color-surface-card: #efe9da;
+  --color-surface-elevated: #f9f6ee;
+  --color-navbar-bg: #efe9da;
+
+  /* Superfície dedicada da calculadora */
+  --color-calculator-bg: #16201b;
+  --color-calculator-text: #fefcf7;
+  --color-calculator-accent: #88b697;
+  --color-calculator-track: rgba(254, 252, 247, 0.22);
+
+  /* Textos, bordas e alertas */
+  --color-text-primary: #292f29;
+  --color-text-secondary: #59605a;
+  --color-danger: #ba1a1a;
+  --color-danger-soft: #ffecec;
+  --color-border-subtle: #cac6bd;
+
+  /* Tipografia oficial do Design System */
+  --font-display:
+    "Wix Madefor Display", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Red Hat Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Raios e sombras */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 9999px;
+
+  --shadow-subtle: 0 4px 16px rgba(41, 47, 41, 0.06);
+  --shadow-floating: 0 10px 26px rgba(41, 47, 41, 0.14);
+
+  /* Espaço reservado para barra inferior mobile */
+  --bottom-nav-height: 76px;
+}
+
+/* Modo Escuro — Verde-floresta profundo com alto contraste nos títulos */
+[data-theme="dark"] {
+  --color-green-primary: #67ad82;
+  --color-green-primary-hover: #7ec298;
+  --color-green-secondary: #88b697;
+  --color-green-soft: rgba(103, 173, 130, 0.18);
+
+  --color-bg-page: #131a16;
+  --color-surface-card: #1b251f;
+  --color-surface-elevated: #233028;
+  --color-navbar-bg: #1b251f;
+
+  --color-calculator-bg: #0d1310;
+  --color-calculator-text: #f5f1e6;
+  --color-calculator-accent: #88b697;
+  --color-calculator-track: rgba(245, 241, 230, 0.18);
+
+  --color-text-primary: #f5f1e6;
+  --color-text-secondary: #b7c2b9;
+  --color-danger: #ff8a80;
+  --color-danger-soft: rgba(255, 138, 128, 0.16);
+  --color-border-subtle: #2f3e35;
+
+  --shadow-subtle: 0 4px 18px rgba(0, 0, 0, 0.32);
+  --shadow-floating: 0 10px 28px rgba(0, 0, 0, 0.48);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--color-bg-page);
+  color: var(--color-text-primary);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}

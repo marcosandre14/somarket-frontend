@@ -1,0 +1,202 @@
+.header {
+  width: 100%;
+  padding: 16px 24px 8px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.header__bar {
+  max-width: 1140px;
+  margin: 0 auto;
+  background-color: var(--color-navbar-bg);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-pill);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-shadow: var(--shadow-subtle);
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.header__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--color-text-primary);
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.header__logo:hover {
+  color: var(--color-green-primary);
+}
+
+.header__logo-img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+  color: var(--color-green-primary);
+  transition:
+    transform 0.2s ease,
+    color 0.2s ease;
+}
+
+[data-theme="dark"] .header__logo-img {
+  color: var(--color-calculator-accent);
+}
+
+.header__logo:hover .header__logo-img {
+  transform: scale(1.05);
+}
+
+/* Links centrais (visíveis no Desktop >= 768px) */
+.header__nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header__link {
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.header__link:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-surface-elevated);
+}
+
+.header__link_active {
+  background-color: var(--color-green-soft);
+  color: var(--color-green-primary);
+  font-weight: 600;
+}
+
+/* Ações da direita: Criar (desktop), Tema (Sol/Lua) e Log in */
+.header__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header__create-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-green-soft);
+  color: var(--color-green-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.header__create-btn:hover {
+  filter: brightness(0.96);
+}
+
+.header__create-btn:active {
+  transform: scale(0.97);
+}
+
+.header__theme-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-surface-elevated);
+  color: var(--color-text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.header__theme-btn:hover {
+  border-color: var(--color-green-primary);
+  transform: rotate(12deg);
+}
+
+.header__login-btn {
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-green-primary);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.header__login-btn:hover {
+  background-color: var(--color-green-primary-hover);
+}
+
+.header__login-btn:active {
+  transform: scale(0.97);
+}
+
+/* Mobile (< 768px): esconde os links centrais e botão criar (que vão para a barra inferior) */
+@media screen and (max-width: 767px) {
+  .header {
+    padding: 12px 14px 4px;
+  }
+
+  .header__bar {
+    padding: 8px 14px;
+  }
+
+  .header__nav,
+  .header__create-btn {
+    display: none;
+  }
+
+  .header__logo {
+    gap: 10px;
+    font-size: 18px;
+  }
+
+  .header__logo-img {
+    width: 36px;
+    height: 36px;
+  }
+
+  .header__login-btn {
+    padding: 7px 14px;
+    font-size: 13px;
+  }
+}

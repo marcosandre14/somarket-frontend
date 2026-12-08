@@ -1,0 +1,32 @@
+.preloader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px;
+  gap: 16px;
+}
+
+/* Elemento adaptado do preloader oficial da TripleTen */
+.preloader__circle {
+  display: block;
+  width: 50px;
+  height: 50px;
+  border: 4px solid #d1d5db;
+  border-bottom-color: #16a34a; /* Verde SoMarket para destacar a animação */
+  border-radius: 50%;
+  animation: preloader-spin 0.75s infinite linear;
+}
+
+.preloader__text {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #4b5563;
+}
+
+@keyframes preloader-spin {
+  100% {
+    transform: rotate(360deg);
+  }
+}
