@@ -167,6 +167,9 @@ function App() {
     navigate(destinationAfterAuth, { replace: true });
   };
 
+  // TODO (Back-end Node/MongoDB): Autenticação provisória para testes de fluxo no front-end.
+  // Na etapa de integração com a API, substituir esta simulação pelas chamadas reais
+  // POST /signin e POST /signup, validando credenciais na base de dados e armazenando o token JWT.
   const handleAuthSubmit = ({ mode, name, email }) => {
     setIsAuthSubmitting(true);
     setAuthError("");
