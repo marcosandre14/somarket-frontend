@@ -25,11 +25,10 @@
   --color-danger-soft: #ffecec;
   --color-border-subtle: #cac6bd;
 
-  /* Tipografia oficial do Design System */
-  --font-display:
-    "Wix Madefor Display", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "Red Hat Mono", ui-monospace, SFMono-Regular, monospace;
+  /* Tipografia oficial conectada via @font-face (WOFF/WOFF2) */
+  --font-display: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Inter", ui-monospace, SFMono-Regular, monospace;
 
   /* Raios e sombras */
   --radius-sm: 10px;
