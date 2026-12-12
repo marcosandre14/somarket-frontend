@@ -1,4 +1,5 @@
-import { Link, NavLink } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import soMarketLogo from "../../assets/SOmarketLogo.svg";
 import "./Header.css";
 
@@ -39,24 +40,64 @@ function MoonIcon() {
   );
 }
 
-// Navbar superior flutuante: logo SoMarket + links no desktop + tema + Log in
+// Navbar superior com marca limpa e menu de conta ("Sair" logo abaixo)
 function Header({
   theme,
   onToggleTheme,
   isLoggedIn,
   currentUser,
   onOpenLogin,
+  onLogout,
   onOpenCreateList,
 }) {
+  const [isAccountOpen, setIsAccountOpen] = useState(false);
+  const accountRef = useRef(null);
+  const location = useLocation();
+
   const getLinkClass = ({ isActive }) =>
     `header__link ${isActive ? "header__link_active" : ""}`;
+
+  // Fecha o menu de conta ao navegar ou clicar fora
+  useEffect(() => {
+    setIsAccountOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!isAccountOpen) return undefined;
+
+    const handleOutsideClick = (event) => {
+      if (accountRef.current && !accountRef.current.contains(event.target)) {
+        setIsAccountOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, [isAccountOpen]);
+
+  const handleAccountButtonClick = () => {
+    if (!isLoggedIn) {
+      if (typeof onOpenLogin === "function") onOpenLogin();
+      return;
+    }
+    setIsAccountOpen((prev) => !prev);
+  };
+
+  const handleLogoutClick = () => {
+    setIsAccountOpen(false);
+    if (typeof onLogout === "function") {
+      onLogout();
+    } else if (typeof onOpenLogin === "function") {
+      onOpenLogin();
+    }
+  };
 
   return (
     <header className='header'>
       <div className='header__bar'>
         <Link to='/' className='header__logo'>
           <img src={soMarketLogo} alt='SoMarket' className='header__logo-img' />
-          <span>SoMarket</span>
+          <span className='header__brand-name'>SoMarket</span>
         </Link>
 
         <nav className='header__nav' aria-label='Navegação desktop'>
@@ -97,13 +138,30 @@ function Header({
             {theme === "dark" ? <SunIcon /> : <MoonIcon />}
           </button>
 
-          <button
-            type='button'
-            className='header__login-btn'
-            onClick={onOpenLogin}
-          >
-            {isLoggedIn ? currentUser?.name || "Conta" : "Log in"}
-          </button>
+          {/* Botão de conta: quando logado mostra o nome e abre "Sair" logo abaixo */}
+          <div className='header__account' ref={accountRef}>
+            <button
+              type='button'
+              className='header__login-btn'
+              onClick={handleAccountButtonClick}
+              aria-expanded={isLoggedIn ? isAccountOpen : undefined}
+            >
+              {isLoggedIn ? currentUser?.name || "Conta" : "Log in"}
+            </button>
+
+            {isLoggedIn && isAccountOpen && (
+              <div className='header__account-menu' role='menu'>
+                <button
+                  type='button'
+                  className='header__account-logout'
+                  role='menuitem'
+                  onClick={handleLogoutClick}
+                >
+                  Sair
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </header>
