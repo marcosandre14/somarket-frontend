@@ -1,18 +1,29 @@
 import { useState, useEffect } from "react";
-import { Routes, Route, useNavigate } from "react-router-dom";
+import {
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
+import AuthPage from "../../pages/AuthPage/AuthPage";
 import Header from "../Header/Header";
 import Navigation from "../Navigation/Navigation";
 import Main from "../Main/Main";
+import About from "../About/About";
 import ListsPage from "../ListsPage/ListsPage";
 import MarketPage from "../MarketPage/MarketPage";
 import Footer from "../Footer/Footer";
 import "./App.css";
+
+const AUTH_STORAGE_KEY = "somarket_auth_user";
 
 const INITIAL_PERSONAL_LISTS = [
   {
     id: "list-default",
     title: "Compras da Semana",
     shareCode: "semana-2026",
+    isOwner: true,
     items: [],
   },
 ];
@@ -23,6 +34,7 @@ const INITIAL_SHARED_LISTS = [
     title: "Despensa da Casa",
     owner: "Ana Silva",
     shareCode: "casa-partilhada",
+    isOwner: false,
     members: ["Ana", "Marcos"],
     items: [
       {
@@ -59,6 +71,7 @@ const INITIAL_SHARED_LISTS = [
     title: "Jantar de Sexta",
     owner: "Pedro Costa",
     shareCode: "jantar-sexta",
+    isOwner: false,
     members: ["Pedro", "Marcos", "Sofia"],
     items: [
       {
@@ -83,18 +96,48 @@ const INITIAL_SHARED_LISTS = [
   },
 ];
 
+// Guarda de rota: envia para /entrar se não houver sessão ativa
+function ProtectedRoute({ isLoggedIn, children }) {
+  const location = useLocation();
+
+  if (!isLoggedIn) {
+    return (
+      <Navigate to='/entrar' state={{ from: location.pathname }} replace />
+    );
+  }
+
+  return children;
+}
+
 function App() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [personalLists, setPersonalLists] = useState(INITIAL_PERSONAL_LISTS);
   const [activeListId, setActiveListId] = useState(
     INITIAL_PERSONAL_LISTS[0].id,
   );
   const [sharedLists] = useState(INITIAL_SHARED_LISTS);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [currentUser, setCurrentUser] = useState(null);
-  const [isLoading] = useState(false);
-  const navigate = useNavigate();
 
-  // Estado do tema claro/escuro persistido no navegador
+  // Carrega utilizador guardado no navegador
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      const saved = localStorage.getItem(AUTH_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const [authMode, setAuthMode] = useState("login");
+  const [authError, setAuthError] = useState("");
+  const [isAuthSubmitting, setIsAuthSubmitting] = useState(false);
+  const [isLoading] = useState(false);
+
+  const isLoggedIn = Boolean(currentUser);
+  const destinationAfterAuth = location.state?.from || "/";
+
+  // Persiste o tema claro/escuro
   const [theme, setTheme] = useState(
     () => localStorage.getItem("somarket-theme") || "light",
   );
@@ -109,6 +152,55 @@ function App() {
 
   const handleToggleTheme = () => {
     setTheme((prevTheme) => (prevTheme === "light" ? "dark" : "light"));
+  };
+
+  // Guarda sessão e entra na aplicação
+  const completeLoginSession = (userData) => {
+    try {
+      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(userData));
+    } catch {
+      // Ignora falhas de armazenamento
+    }
+
+    setCurrentUser(userData);
+    setIsAuthSubmitting(false);
+    navigate(destinationAfterAuth, { replace: true });
+  };
+
+  const handleAuthSubmit = ({ mode, name, email }) => {
+    setIsAuthSubmitting(true);
+    setAuthError("");
+
+    completeLoginSession({
+      name: mode === "register" ? name : email.split("@")[0],
+      email,
+      provider: "email",
+    });
+  };
+
+  const handleSocialAuth = (provider) => {
+    setIsAuthSubmitting(true);
+    setAuthError("");
+
+    completeLoginSession({
+      name: provider === "google" ? "Conta Google" : "Conta GitHub",
+      email: `${provider}@somarket.local`,
+      provider,
+    });
+  };
+
+  // Encerra a sessão e volta para /entrar
+  const handleLogout = () => {
+    try {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+    } catch {
+      // Ignora falhas de armazenamento
+    }
+
+    setCurrentUser(null);
+    setAuthMode("login");
+    setAuthError("");
+    navigate("/entrar", { replace: true });
   };
 
   const handleAddItem = (newItem) => {
@@ -174,6 +266,8 @@ function App() {
       id: `list-${Date.now()}`,
       title,
       shareCode: `${slug || "lista"}-${Math.random().toString(36).slice(2, 6)}`,
+      isOwner: true,
+      ownerEmail: currentUser?.email || "",
       items: [],
     };
 
@@ -181,6 +275,34 @@ function App() {
     setActiveListId(newList.id);
   };
 
+  // Exclui apenas listas criadas pelo próprio utilizador (validação reforçada no back-end)
+  const handleDeleteList = (listId) => {
+    const targetList = personalLists.find((list) => list.id === listId);
+    if (!targetList || !targetList.isOwner) return;
+
+    const remainingLists = personalLists.filter((list) => list.id !== listId);
+
+    if (remainingLists.length === 0) {
+      const fallbackList = {
+        id: `list-${Date.now()}`,
+        title: "Compras da Semana",
+        shareCode: `semana-${Math.random().toString(36).slice(2, 6)}`,
+        isOwner: true,
+        ownerEmail: currentUser?.email || "",
+        items: [],
+      };
+      setPersonalLists([fallbackList]);
+      setActiveListId(fallbackList.id);
+      return;
+    }
+
+    setPersonalLists(remainingLists);
+    if (activeListId === listId) {
+      setActiveListId(remainingLists[0].id);
+    }
+  };
+
+  // Importa uma lista partilhada por terceiros (isOwner: false impede exclusão pelo convidado)
   const handleLoadSharedListToActive = (sharedList) => {
     const existing = personalLists.find(
       (list) => list.shareCode === sharedList.shareCode,
@@ -194,6 +316,8 @@ function App() {
       id: `imported-${Date.now()}`,
       title: `${sharedList.title} (Partilhada)`,
       shareCode: sharedList.shareCode,
+      isOwner: false,
+      sharedBy: sharedList.owner,
       items: sharedList.items.map((item) => ({ ...item, checked: false })),
     };
 
@@ -202,12 +326,8 @@ function App() {
   };
 
   const handleOpenLogin = () => {
-    if (isLoggedIn) {
-      setIsLoggedIn(false);
-      setCurrentUser(null);
-    } else {
-      setIsLoggedIn(true);
-      setCurrentUser({ name: "Marcos" });
+    if (!isLoggedIn) {
+      navigate("/entrar");
     }
   };
 
@@ -215,7 +335,8 @@ function App() {
     navigate("/listas");
   };
 
-  return (
+  // Layout principal com botão de conta e opção "Sair" integrados no Header
+  const renderAppLayout = (content) => (
     <div className='app'>
       <Header
         theme={theme}
@@ -223,81 +344,124 @@ function App() {
         isLoggedIn={isLoggedIn}
         currentUser={currentUser}
         onOpenLogin={handleOpenLogin}
+        onLogout={handleLogout}
         onOpenCreateList={handleOpenCreateList}
       />
 
       <div className='app__content-wrapper'>
-        <Routes>
-          <Route
-            path='/'
-            element={
-              <Main
-                listTitle={activeList.title}
-                items={activeList.items}
-                onAddItem={handleAddItem}
-                onRemoveItem={handleRemoveItem}
-                isLoading={isLoading}
-              />
-            }
-          />
+        {content}
+        <Footer />
+      </div>
 
-          <Route
-            path='/mercado'
-            element={
+      <Navigation onOpenCreateList={handleOpenCreateList} />
+    </div>
+  );
+
+  const listsElement = (
+    <ListsPage
+      personalLists={personalLists}
+      activeListId={activeList.id}
+      onSelectActiveList={setActiveListId}
+      onCreateList={handleCreateList}
+      onDeleteList={handleDeleteList}
+      sharedLists={sharedLists}
+      onLoadSharedListToActive={handleLoadSharedListToActive}
+    />
+  );
+
+  return (
+    <Routes>
+      <Route
+        path='/entrar'
+        element={
+          isLoggedIn ? (
+            <Navigate to='/' replace />
+          ) : (
+            <AuthPage
+              mode={authMode}
+              onSwitchMode={(nextMode) => {
+                setAuthError("");
+                setAuthMode(nextMode);
+              }}
+              onSubmit={handleAuthSubmit}
+              onSocialAuth={handleSocialAuth}
+              isSubmitting={isAuthSubmitting}
+              errorMessage={authError}
+            />
+          )
+        }
+      />
+      <Route path='/login' element={<Navigate to='/entrar' replace />} />
+      <Route path='/registo' element={<Navigate to='/entrar' replace />} />
+
+      <Route
+        path='/'
+        element={
+          <ProtectedRoute isLoggedIn={isLoggedIn}>
+            {renderAppLayout(
+              <>
+                <Main
+                  listTitle={activeList.title}
+                  items={activeList.items}
+                  onAddItem={handleAddItem}
+                  onRemoveItem={handleRemoveItem}
+                  isLoading={isLoading}
+                />
+                <About />
+              </>,
+            )}
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path='/mercado'
+        element={
+          <ProtectedRoute isLoggedIn={isLoggedIn}>
+            {renderAppLayout(
               <MarketPage
                 listTitle={activeList.title}
                 items={activeList.items}
                 onToggleCheckItem={handleToggleCheckItem}
                 onClearChecks={handleClearChecks}
-              />
-            }
-          />
+              />,
+            )}
+          </ProtectedRoute>
+        }
+      />
 
-          <Route
-            path='/listas'
-            element={
-              <ListsPage
-                personalLists={personalLists}
-                activeListId={activeList.id}
-                onSelectActiveList={setActiveListId}
-                onCreateList={handleCreateList}
-                sharedLists={sharedLists}
-                onLoadSharedListToActive={handleLoadSharedListToActive}
-              />
-            }
-          />
+      <Route
+        path='/listas'
+        element={
+          <ProtectedRoute isLoggedIn={isLoggedIn}>
+            {renderAppLayout(listsElement)}
+          </ProtectedRoute>
+        }
+      />
 
-          <Route
-            path='/listas/partilhadas'
-            element={
-              <ListsPage
-                personalLists={personalLists}
-                activeListId={activeList.id}
-                onSelectActiveList={setActiveListId}
-                onCreateList={handleCreateList}
-                sharedLists={sharedLists}
-                onLoadSharedListToActive={handleLoadSharedListToActive}
-              />
-            }
-          />
+      <Route
+        path='/listas/partilhadas'
+        element={
+          <ProtectedRoute isLoggedIn={isLoggedIn}>
+            {renderAppLayout(listsElement)}
+          </ProtectedRoute>
+        }
+      />
 
-          <Route
-            path='/listas/partilhadas/:shareCode'
-            element={
-              <ListsPage
-                personalLists={personalLists}
-                activeListId={activeList.id}
-                onSelectActiveList={setActiveListId}
-                onCreateList={handleCreateList}
-                sharedLists={sharedLists}
-                onLoadSharedListToActive={handleLoadSharedListToActive}
-              />
-            }
-          />
+      <Route
+        path='/listas/partilhadas/:shareCode'
+        element={
+          <ProtectedRoute isLoggedIn={isLoggedIn}>
+            {renderAppLayout(listsElement)}
+          </ProtectedRoute>
+        }
+      />
 
-          <Route
-            path='/sugestoes'
-            element={
+      <Route
+        path='/sugestoes'
+        element={
+          <ProtectedRoute isLoggedIn={isLoggedIn}>
+            {renderAppLayout(
               <section className='app__placeholder-view'>
                 <div className='app__placeholder-card'>
                   <h1 className='app__placeholder-title'>
@@ -308,13 +472,17 @@ function App() {
                     itens à sua lista ativa em euros (€).
                   </p>
                 </div>
-              </section>
-            }
-          />
+              </section>,
+            )}
+          </ProtectedRoute>
+        }
+      />
 
-          <Route
-            path='/perfil'
-            element={
+      <Route
+        path='/perfil'
+        element={
+          <ProtectedRoute isLoggedIn={isLoggedIn}>
+            {renderAppLayout(
               <section className='app__placeholder-view'>
                 <div className='app__placeholder-card'>
                   <h1 className='app__placeholder-title'>
@@ -325,29 +493,17 @@ function App() {
                     SoMarket.
                   </p>
                 </div>
-              </section>
-            }
-          />
+              </section>,
+            )}
+          </ProtectedRoute>
+        }
+      />
 
-          <Route
-            path='*'
-            element={
-              <Main
-                listTitle={activeList.title}
-                items={activeList.items}
-                onAddItem={handleAddItem}
-                onRemoveItem={handleRemoveItem}
-                isLoading={isLoading}
-              />
-            }
-          />
-        </Routes>
-
-        <Footer />
-      </div>
-
-      <Navigation onOpenCreateList={handleOpenCreateList} />
-    </div>
+      <Route
+        path='*'
+        element={<Navigate to={isLoggedIn ? "/" : "/entrar"} replace />}
+      />
+    </Routes>
   );
 }
 

@@ -3,12 +3,35 @@ import { NavLink, useLocation, useNavigate, useParams } from "react-router-dom";
 import { formatCurrency } from "../../utils/formatCurrency";
 import "./ListsPage.css";
 
+function TrashIcon() {
+  return (
+    <svg
+      width='15'
+      height='15'
+      viewBox='0 0 24 24'
+      fill='none'
+      stroke='currentColor'
+      strokeWidth='2'
+      strokeLinecap='round'
+      strokeLinejoin='round'
+      aria-hidden='true'
+    >
+      <path d='M3 6h18' />
+      <path d='M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2' />
+      <path d='M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6' />
+      <line x1='10' y1='11' x2='10' y2='17' />
+      <line x1='14' y1='11' x2='14' y2='17' />
+    </svg>
+  );
+}
+
 // Página de gestão de listas pessoais (/listas) e sub-rota de listas partilhadas (/listas/partilhadas)
 function ListsPage({
   personalLists,
   activeListId,
   onSelectActiveList,
   onCreateList,
+  onDeleteList,
   sharedLists,
   onLoadSharedListToActive,
 }) {
@@ -58,6 +81,21 @@ function ListsPage({
   const handleImportShared = (sharedList) => {
     onLoadSharedListToActive(sharedList);
     navigate("/");
+  };
+
+  const handleDeleteClick = (list) => {
+    if (!list.isOwner || typeof onDeleteList !== "function") return;
+
+    const confirmed = window.confirm(
+      `Tem a certeza de que pretende eliminar a lista "${list.title}"?`,
+    );
+    if (!confirmed) return;
+
+    onDeleteList(list.id);
+    setShareFeedback(`Lista "${list.title}" eliminada.`);
+    setTimeout(() => {
+      setShareFeedback("");
+    }, 4000);
   };
 
   // Se alguém abriu um link direto /listas/partilhadas/:shareCode, destaca essa lista no topo
@@ -151,13 +189,31 @@ function ListsPage({
                         <p className='lists-page__card-meta'>
                           {list.items.length}{" "}
                           {list.items.length === 1 ? "produto" : "produtos"}
+                          {!list.isOwner && list.sharedBy
+                            ? ` · Partilhada por ${list.sharedBy}`
+                            : ""}
                         </p>
                       </div>
-                      {isActive && (
-                        <span className='lists-page__status-pill'>
-                          Ativa no painel
-                        </span>
-                      )}
+
+                      <div className='lists-page__card-badges'>
+                        {isActive && (
+                          <span className='lists-page__status-pill'>
+                            Ativa no painel
+                          </span>
+                        )}
+
+                        {list.isOwner && (
+                          <button
+                            type='button'
+                            className='lists-page__delete-btn'
+                            onClick={() => handleDeleteClick(list)}
+                            aria-label={`Eliminar lista ${list.title}`}
+                            title='Eliminar lista'
+                          >
+                            <TrashIcon />
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
 
