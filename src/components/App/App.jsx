@@ -13,10 +13,17 @@ import Main from "../Main/Main";
 import About from "../About/About";
 import ListsPage from "../ListsPage/ListsPage";
 import MarketPage from "../MarketPage/MarketPage";
+import ProductSearchSection from "../ProductSearchSection/ProductSearchSection";
 import Footer from "../Footer/Footer";
+import {
+  API_ERROR_MESSAGE,
+  searchProducts,
+} from "../../utils/openFoodFactsApi";
 import "./App.css";
 
 const AUTH_STORAGE_KEY = "somarket_auth_user";
+const SEARCH_QUERY_STORAGE_KEY = "somarket_last_query";
+const SEARCH_RESULTS_STORAGE_KEY = "somarket_search_results";
 
 const INITIAL_PERSONAL_LISTS = [
   {
@@ -129,6 +136,36 @@ function App() {
     }
   });
 
+  // Lê pesquisa e resultados guardados na montagem do App
+  const [searchQuery, setSearchQuery] = useState(() => {
+    try {
+      return localStorage.getItem(SEARCH_QUERY_STORAGE_KEY) || "";
+    } catch {
+      return "";
+    }
+  });
+
+  const [searchResults, setSearchResults] = useState(() => {
+    try {
+      const saved = localStorage.getItem(SEARCH_RESULTS_STORAGE_KEY);
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [isSearching, setIsSearching] = useState(false);
+  const [hasSearched, setHasSearched] = useState(() => {
+    try {
+      const saved = localStorage.getItem(SEARCH_RESULTS_STORAGE_KEY);
+      return Boolean(saved);
+    } catch {
+      return false;
+    }
+  });
+  const [searchError, setSearchError] = useState("");
+
   const [authMode, setAuthMode] = useState("login");
   const [authError, setAuthError] = useState("");
   const [isAuthSubmitting, setIsAuthSubmitting] = useState(false);
@@ -206,6 +243,32 @@ function App() {
     navigate("/entrar", { replace: true });
   };
 
+  const handleSearchProducts = async (term) => {
+    const cleanTerm = String(term || "").trim();
+    if (!cleanTerm) return;
+
+    setIsSearching(true);
+    setHasSearched(true);
+    setSearchError("");
+
+    try {
+      const items = await searchProducts(cleanTerm, 24);
+      setSearchResults(items);
+
+      try {
+        localStorage.setItem(SEARCH_QUERY_STORAGE_KEY, cleanTerm);
+        localStorage.setItem(SEARCH_RESULTS_STORAGE_KEY, JSON.stringify(items));
+      } catch {
+        // Ignora falhas de armazenamento
+      }
+    } catch (error) {
+      setSearchResults([]);
+      setSearchError(error?.message || API_ERROR_MESSAGE);
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
   const handleAddItem = (newItem) => {
     setPersonalLists((prevLists) =>
       prevLists.map((list) =>
@@ -214,6 +277,22 @@ function App() {
           : list,
       ),
     );
+  };
+
+  const handleAddSearchProductToList = (product) => {
+    const newItem = {
+      id: `${product.id}-${Date.now()}`,
+      name: product.quantity
+        ? `${product.name} (${product.quantity})`
+        : product.name,
+      price: 0,
+      quantity: 1,
+      category: "Catálogo Open Food Facts",
+      subcategory: product.brand || "Geral",
+      checked: false,
+    };
+
+    handleAddItem(newItem);
   };
 
   const handleRemoveItem = (idToRemove) => {
@@ -460,6 +539,7 @@ function App() {
         }
       />
 
+      {/* Alteração desta etapa: passa activeListTitle para ProductSearchSection */}
       <Route
         path='/sugestoes'
         element={
@@ -467,13 +547,17 @@ function App() {
             {renderAppLayout(
               <section className='app__placeholder-view'>
                 <div className='app__placeholder-card'>
-                  <h1 className='app__placeholder-title'>
-                    Sugestões de Compras
-                  </h1>
-                  <p className='app__placeholder-text'>
-                    Descubra ideias de produtos para a sua despensa e adicione
-                    itens à sua lista ativa em euros (€).
-                  </p>
+                  <ProductSearchSection
+                    query={searchQuery}
+                    onQueryChange={setSearchQuery}
+                    onSearch={handleSearchProducts}
+                    products={searchResults}
+                    isSearching={isSearching}
+                    hasSearched={hasSearched}
+                    errorMessage={searchError}
+                    activeListTitle={activeList.title}
+                    onAddProductToList={handleAddSearchProductToList}
+                  />
                 </div>
               </section>,
             )}
