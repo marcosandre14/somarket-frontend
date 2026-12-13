@@ -132,6 +132,8 @@ function ProductSearchSection({
     BASIC_SUGGESTION_LISTS[0].id,
   );
   const [addedFeedback, setAddedFeedback] = useState("");
+  // Guarda { [itemId]: { quantity: number, price: string } }
+  const [itemDrafts, setItemDrafts] = useState({});
   const trackRef = useRef(null);
 
   useEffect(() => {
@@ -146,6 +148,35 @@ function ProductSearchSection({
     const timer = setTimeout(() => setAddedFeedback(""), 3500);
     return () => clearTimeout(timer);
   }, [addedFeedback]);
+
+  const getDraftValues = (itemId) => {
+    const current = itemDrafts[itemId];
+    return {
+      quantity: current?.quantity ?? 1,
+      price: current?.price ?? "",
+    };
+  };
+
+  const handleQuantityChange = (itemId, nextQty) => {
+    const safeQty = Math.max(1, Math.min(99, Number(nextQty) || 1));
+    setItemDrafts((prev) => ({
+      ...prev,
+      [itemId]: {
+        ...getDraftValues(itemId),
+        quantity: safeQty,
+      },
+    }));
+  };
+
+  const handlePriceChange = (itemId, rawValue) => {
+    setItemDrafts((prev) => ({
+      ...prev,
+      [itemId]: {
+        ...getDraftValues(itemId),
+        price: rawValue,
+      },
+    }));
+  };
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -187,12 +218,33 @@ function ProductSearchSection({
   };
 
   const handleAddItemClick = (item) => {
-    if (typeof onAddProductToList === "function") {
-      onAddProductToList(item);
-      setAddedFeedback(
-        `"${item.name}" adicionado à lista "${activeListTitle || "ativa"}".`,
-      );
-    }
+    if (typeof onAddProductToList !== "function") return;
+
+    const draft = getDraftValues(item.id);
+    const parsedPrice = Number(String(draft.price).replace(",", "."));
+    const safePrice =
+      Number.isFinite(parsedPrice) && parsedPrice >= 0 ? parsedPrice : 0;
+
+    onAddProductToList({
+      ...item,
+      selectedQuantity: draft.quantity,
+      selectedPrice: safePrice,
+    });
+
+    // Reinicia quantidade e preço desse item após adicionar
+    setItemDrafts((prev) => ({
+      ...prev,
+      [item.id]: { quantity: 1, price: "" },
+    }));
+
+    const priceLabel =
+      safePrice > 0 ? ` · ${safePrice.toFixed(2).replace(".", ",")} €` : "";
+
+    setAddedFeedback(
+      `${draft.quantity}× "${item.name}"${priceLabel} adicionado à lista "${
+        activeListTitle || "ativa"
+      }".`,
+    );
   };
 
   const activeSuggestionGroup =
@@ -216,8 +268,7 @@ function ProductSearchSection({
           Sugestões rápidas e pesquisa de produtos
         </h2>
         <p className='product-search__subtitle'>
-          Veja listas básicas para lembrar o que pode estar em falta ou procure
-          produtos reais na Open Food Facts para adicionar à lista{" "}
+          Defina quantidade e preço (opcional) e adicione diretamente à lista{" "}
           <strong>{activeListTitle || "ativa"}</strong>.
         </p>
       </div>
@@ -269,26 +320,78 @@ function ProductSearchSection({
         </div>
 
         <div className='product-search__suggestions-grid'>
-          {activeSuggestionGroup.items.map((item) => (
-            <div key={item.id} className='product-search__suggestion-item'>
-              <div className='product-search__suggestion-info'>
-                <span className='product-search__suggestion-name'>
-                  {item.name}
-                </span>
-                <span className='product-search__suggestion-meta'>
-                  {item.category}
-                </span>
-              </div>
+          {activeSuggestionGroup.items.map((item) => {
+            const draft = getDraftValues(item.id);
+            return (
+              <div key={item.id} className='product-search__suggestion-item'>
+                <div className='product-search__suggestion-info'>
+                  <span className='product-search__suggestion-name'>
+                    {item.name}
+                  </span>
+                  <span className='product-search__suggestion-meta'>
+                    {item.category}
+                  </span>
+                </div>
 
-              <button
-                type='button'
-                className='product-search__add-btn product-search__add-btn_compact'
-                onClick={() => handleAddItemClick(item)}
-              >
-                + Adicionar
-              </button>
-            </div>
-          ))}
+                <div className='product-search__item-controls'>
+                  <div
+                    className='product-search__qty'
+                    aria-label={`Quantidade de ${item.name}`}
+                  >
+                    <button
+                      type='button'
+                      className='product-search__qty-btn'
+                      onClick={() =>
+                        handleQuantityChange(item.id, draft.quantity - 1)
+                      }
+                      aria-label={`Diminuir quantidade de ${item.name}`}
+                    >
+                      −
+                    </button>
+                    <span className='product-search__qty-value'>
+                      {draft.quantity}
+                    </span>
+                    <button
+                      type='button'
+                      className='product-search__qty-btn'
+                      onClick={() =>
+                        handleQuantityChange(item.id, draft.quantity + 1)
+                      }
+                      aria-label={`Aumentar quantidade de ${item.name}`}
+                    >
+                      +
+                    </button>
+                  </div>
+
+                  <label className='product-search__price-field'>
+                    <span className='product-search__sr-only'>
+                      Preço unitário de {item.name} em euros
+                    </span>
+                    <input
+                      type='number'
+                      inputMode='decimal'
+                      min='0'
+                      step='0.01'
+                      placeholder='0,00 €'
+                      className='product-search__price-input'
+                      value={draft.price}
+                      onChange={(e) =>
+                        handlePriceChange(item.id, e.target.value)
+                      }
+                    />
+                  </label>
+
+                  <button
+                    type='button'
+                    className='product-search__add-btn product-search__add-btn_compact'
+                    onClick={() => handleAddItemClick(item)}
+                  >
+                    + Adicionar
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -391,51 +494,109 @@ function ProductSearchSection({
                 aria-label='Resultados da pesquisa de produtos'
                 tabIndex={0}
               >
-                {visibleProducts.map((product) => (
-                  <article key={product.id} className='product-search__card'>
-                    <div className='product-search__media'>
-                      {product.imageUrl ? (
-                        <img
-                          src={product.imageUrl}
-                          alt={product.name}
-                          className='product-search__img'
-                          loading='lazy'
-                        />
-                      ) : (
+                {visibleProducts.map((product) => {
+                  const draft = getDraftValues(product.id);
+                  return (
+                    <article key={product.id} className='product-search__card'>
+                      <div className='product-search__media'>
+                        {product.imageUrl ? (
+                          <img
+                            src={product.imageUrl}
+                            alt={product.name}
+                            className='product-search__img'
+                            loading='lazy'
+                          />
+                        ) : (
+                          <div
+                            className='product-search__img-placeholder'
+                            aria-hidden='true'
+                          >
+                            Sem imagem
+                          </div>
+                        )}
+
+                        {product.nutriscore && (
+                          <span className='product-search__badge'>
+                            Nutri-Score {product.nutriscore}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className='product-search__body'>
+                        <h3 className='product-search__card-title'>
+                          {product.name}
+                        </h3>
+                        <p className='product-search__card-meta'>
+                          {product.brand}
+                          {product.quantity ? ` · ${product.quantity}` : ""}
+                        </p>
+                      </div>
+
+                      <div className='product-search__card-inputs'>
                         <div
-                          className='product-search__img-placeholder'
-                          aria-hidden='true'
+                          className='product-search__qty'
+                          aria-label={`Quantidade de ${product.name}`}
                         >
-                          Sem imagem
+                          <button
+                            type='button'
+                            className='product-search__qty-btn'
+                            onClick={() =>
+                              handleQuantityChange(
+                                product.id,
+                                draft.quantity - 1,
+                              )
+                            }
+                            aria-label={`Diminuir quantidade de ${product.name}`}
+                          >
+                            −
+                          </button>
+                          <span className='product-search__qty-value'>
+                            {draft.quantity}
+                          </span>
+                          <button
+                            type='button'
+                            className='product-search__qty-btn'
+                            onClick={() =>
+                              handleQuantityChange(
+                                product.id,
+                                draft.quantity + 1,
+                              )
+                            }
+                            aria-label={`Aumentar quantidade de ${product.name}`}
+                          >
+                            +
+                          </button>
                         </div>
-                      )}
 
-                      {product.nutriscore && (
-                        <span className='product-search__badge'>
-                          Nutri-Score {product.nutriscore}
-                        </span>
-                      )}
-                    </div>
+                        <label className='product-search__price-field product-search__price-field_card'>
+                          <span className='product-search__sr-only'>
+                            Preço unitário de {product.name} em euros
+                          </span>
+                          <input
+                            type='number'
+                            inputMode='decimal'
+                            min='0'
+                            step='0.01'
+                            placeholder='Preço (€)'
+                            className='product-search__price-input'
+                            value={draft.price}
+                            onChange={(e) =>
+                              handlePriceChange(product.id, e.target.value)
+                            }
+                          />
+                        </label>
+                      </div>
 
-                    <div className='product-search__body'>
-                      <h3 className='product-search__card-title'>
-                        {product.name}
-                      </h3>
-                      <p className='product-search__card-meta'>
-                        {product.brand}
-                        {product.quantity ? ` · ${product.quantity}` : ""}
-                      </p>
-                    </div>
-
-                    <button
-                      type='button'
-                      className='product-search__add-btn'
-                      onClick={() => handleAddItemClick(product)}
-                    >
-                      + Adicionar à lista
-                    </button>
-                  </article>
-                ))}
+                      <button
+                        type='button'
+                        className='product-search__add-btn'
+                        onClick={() => handleAddItemClick(product)}
+                      >
+                        + Adicionar à lista
+                      </button>
+                    </article>
+                  );
+                })}
               </div>
 
               {hasMoreToReveal && (

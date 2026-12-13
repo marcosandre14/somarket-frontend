@@ -280,14 +280,17 @@ function App() {
   };
 
   const handleAddSearchProductToList = (product) => {
+    const quantity = Number(product.selectedQuantity) || 1;
+    const price = Number(product.selectedPrice) || 0;
+
     const newItem = {
       id: `${product.id}-${Date.now()}`,
       name: product.quantity
         ? `${product.name} (${product.quantity})`
         : product.name,
-      price: 0,
-      quantity: 1,
-      category: "Catálogo Open Food Facts",
+      price,
+      quantity,
+      category: product.category || "Catálogo Open Food Facts",
       subcategory: product.brand || "Geral",
       checked: false,
     };
