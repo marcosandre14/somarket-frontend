@@ -128,6 +128,7 @@ function ProductSearchSection({
 }) {
   const [validationError, setValidationError] = useState("");
   const [visibleCount, setVisibleCount] = useState(STEP_SIZE);
+  const [prevProducts, setPrevProducts] = useState(products);
   const [selectedSuggestionListId, setSelectedSuggestionListId] = useState(
     BASIC_SUGGESTION_LISTS[0].id,
   );
@@ -136,8 +137,12 @@ function ProductSearchSection({
   const [itemDrafts, setItemDrafts] = useState({});
   const trackRef = useRef(null);
 
-  useEffect(() => {
+  if (products !== prevProducts) {
+    setPrevProducts(products);
     setVisibleCount(STEP_SIZE);
+  }
+
+  useEffect(() => {
     if (trackRef.current) {
       trackRef.current.scrollTo({ left: 0, behavior: "smooth" });
     }

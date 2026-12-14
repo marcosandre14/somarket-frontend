@@ -23,29 +23,23 @@ function ModalWithForm({
   errorMessage = "",
 }) {
   const [activeMode, setActiveMode] = useState(mode);
+  const [prevPropMode, setPrevPropMode] = useState(mode);
   const [values, setValues] = useState(INITIAL_VALUES);
   const [fieldErrors, setFieldErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
+
+  if (mode !== prevPropMode) {
+    setPrevPropMode(mode);
+    setActiveMode(mode);
+    setFieldErrors({});
+    setShowPassword(false);
+  }
 
   const isEmbedded = variant === "page";
   const isRegister = activeMode === "register";
 
   useEffect(() => {
-    setActiveMode(mode);
-    setFieldErrors({});
-    setShowPassword(false);
-  }, [mode]);
-
-  useEffect(() => {
-    if (!isOpen) return undefined;
-
-    setValues(INITIAL_VALUES);
-    setFieldErrors({});
-    setShowPassword(false);
-
-    if (isEmbedded) {
-      return undefined;
-    }
+    if (!isOpen || isEmbedded) return undefined;
 
     // Fecha o modal ao pressionar Escape quando não está embutido na página
     const handleKeyDown = (event) => {
@@ -75,6 +69,7 @@ function ModalWithForm({
     ) {
       event.currentTarget.blur();
     }
+    setValues(INITIAL_VALUES);
     setFieldErrors({});
     setShowPassword(false);
     setActiveMode(targetMode);

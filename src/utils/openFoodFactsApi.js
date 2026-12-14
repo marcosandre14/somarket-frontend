@@ -91,7 +91,7 @@ export async function searchProducts(query, pageSize = 24) {
     if (error.message === EMPTY_QUERY_ERROR_MESSAGE) {
       throw error;
     }
-    throw new Error(API_ERROR_MESSAGE);
+    throw new Error(API_ERROR_MESSAGE, { cause: error });
   }
 }
 
@@ -123,7 +123,7 @@ export async function getProductByBarcode(barcode) {
     }
 
     return normalizeProduct(data.product, 0);
-  } catch {
-    throw new Error(API_ERROR_MESSAGE);
+  } catch (error) {
+    throw new Error(API_ERROR_MESSAGE, { cause: error });
   }
 }

@@ -53,14 +53,17 @@ function Header({
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const accountRef = useRef(null);
   const location = useLocation();
+  const [trackedPathname, setTrackedPathname] = useState(location.pathname);
+
+  if (location.pathname !== trackedPathname) {
+    setTrackedPathname(location.pathname);
+    if (isAccountOpen) {
+      setIsAccountOpen(false);
+    }
+  }
 
   const getLinkClass = ({ isActive }) =>
     `header__link ${isActive ? "header__link_active" : ""}`;
-
-  // Fecha o menu de conta ao navegar ou clicar fora
-  useEffect(() => {
-    setIsAccountOpen(false);
-  }, [location.pathname]);
 
   useEffect(() => {
     if (!isAccountOpen) return undefined;
