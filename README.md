@@ -1,16 +1,18 @@
-# React + Vite
+# SoMarket — Planeador de Compras e Orçamento em Tempo Real
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicação web desenvolvida em **React** para planear listas de compras, calcular gastos em euros (€) em tempo real, pesquisar produtos reais através de uma API externa e conferir itens no corredor do supermercado.
 
-Currently, two official plugins are available:
+## Funcionalidades Principais
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Planeamento e Calculadora em Euros (€):** adição de produtos com categorização e subcategorização automática, cálculo instantâneo do total estimado e acompanhamento percentual face ao orçamento definido.
+- **Modo Mercado (`/mercado`):** experiência otimizada para telemóvel no supermercado com check-in rápido, ajuste de quantidade, atualização de preço unitário com histórico guardado para futuras compras, foto opcional do produto, desmarcação imediata e secção separada **"Não tinha"** para itens em falta.
+- **Gestão de Listas (`/listas`):** criação e seleção de listas pessoais, além de visualização e importação de listas partilhadas.
+- **Catálogo de Produtos (`/sugestoes`):** integração assíncrona com a API **Open Food Facts** (`fetch`), com preloader, paginação incremental ("Mostrar mais"), tratamento de erros e persistência no `localStorage`.
+- **Autenticação e Tema:** ecrã de acesso (`/entrar`) com validação de formulários, alternância entre iniciar sessão e criar conta, persistência de sessão e suporte a tema claro/escuro.
 
-## React Compiler
+## Tecnologias Utilizadas
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- **React** + **React Router DOM**
+- **JavaScript (ES6+)** e **Fetch API**
+- **CSS3** com metodologia **BEM** e variáveis CSS para temas claro/escuro
+- **LocalStorage** para persistência de listas, histórico de preços, sessão e resultados de pesquisa
