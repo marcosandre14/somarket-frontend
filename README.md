@@ -1,18 +1,61 @@
-# SoMarket — Planeador de Compras e Orçamento em Tempo Real
+# SoMarket
 
-Aplicação web desenvolvida em **React** para planear listas de compras, calcular gastos em euros (€) em tempo real, pesquisar produtos reais através de uma API externa e conferir itens no corredor do supermercado.
+Aplicação web front-end para gestão inteligente de listas de compras, controlo de orçamento em euros, consulta de produtos na **Open Food Facts** e acompanhamento em **Modo Mercado**.
 
-## Funcionalidades Principais
+🔗 **Aplicação online (GitHub Pages):** [https://marcosandre14.github.io/somarket-frontend/](https://marcosandre14.github.io/somarket-frontend/)
 
-- **Planeamento e Calculadora em Euros (€):** adição de produtos com categorização e subcategorização automática, cálculo instantâneo do total estimado e acompanhamento percentual face ao orçamento definido.
-- **Modo Mercado (`/mercado`):** experiência otimizada para telemóvel no supermercado com check-in rápido, ajuste de quantidade, atualização de preço unitário com histórico guardado para futuras compras, foto opcional do produto, desmarcação imediata e secção separada **"Não tinha"** para itens em falta.
-- **Gestão de Listas (`/listas`):** criação e seleção de listas pessoais, além de visualização e importação de listas partilhadas.
-- **Catálogo de Produtos (`/sugestoes`):** integração assíncrona com a API **Open Food Facts** (`fetch`), com preloader, paginação incremental ("Mostrar mais"), tratamento de erros e persistência no `localStorage`.
-- **Autenticação e Tema:** ecrã de acesso (`/entrar`) com validação de formulários, alternância entre iniciar sessão e criar conta, persistência de sessão e suporte a tema claro/escuro.
+---
 
-## Tecnologias Utilizadas
+## Funcionalidades principais
 
-- **React** + **React Router DOM**
-- **JavaScript (ES6+)** e **Fetch API**
-- **CSS3** com metodologia **BEM** e variáveis CSS para temas claro/escuro
-- **LocalStorage** para persistência de listas, histórico de preços, sessão e resultados de pesquisa
+- **Gestão de listas e orçamento:** criação e organização de listas de compras com quantidades, preços e acompanhamento do total.
+- **Modo Mercado:** experiência focada no momento das compras, com _check-in_ rápido de itens, edição de valores, secção de itens indisponíveis e fecho prático com `ESC`.
+- **Sugestões rápidas e pesquisa de produtos:** listas básicas prontas a adicionar e pesquisa de produtos através da API pública da **Open Food Facts** (com estados de carregamento, vazio e erro).
+- **Autenticação:** ecrã de acesso (`ModalWithForm` / `AuthPage`) com alternância entre iniciar sessão e criar conta, validação de campos e opção de mostrar/ocultar palavra-passe.
+- **Tema claro e escuro:** alternância de tema visual e layout responsivo para desktop e mobile.
+
+---
+
+## Tecnologias utilizadas
+
+- **React** (`19.x`) e **React Router DOM** (`7.x`)
+- **Vite** (`8.x`) para empacotamento e _build_ de produção
+- **CSS** modular e responsivo com suporte a temas
+- **GSAP** e **Normalize.css**
+- **ESLint** com `eslint-plugin-react-hooks` e `eslint-plugin-react-refresh`
+- **Open Food Facts API** para consulta de produtos
+
+---
+
+## Como executar o projeto localmente
+
+1. Clona o repositório:
+   ```bash
+   git clone [https://github.com/marcosandre14/somarket-frontend.git](https://github.com/marcosandre14/somarket-frontend.git)
+   ```
+2. Entra na pasta do projeto:
+   ```bash
+   cd somarket-frontend
+   ```
+3. Instala as dependências:
+   ```bash
+   npm install
+   ```
+4. Inicia o servidor de desenvolvimento:
+   ```bash
+   npm run dev
+   ```
+
+### Outros scripts disponíveis
+
+- `npm run lint` — executa a análise estática do código com o ESLint.
+- `npm run build` — gera a versão otimizada de produção na pasta `dist/`.
+- `npm run preview` — pré-visualiza localmente o _build_ gerado em `dist/`.
+
+---
+
+## Implantação (GitHub Pages)
+
+A aplicação está configurada com `base: "/somarket-frontend/"` no Vite e publicada automaticamente na pasta `dist/` via **GitHub Actions** em:
+
+[https://marcosandre14.github.io/somarket-frontend/](https://marcosandre14.github.io/somarket-frontend/)
