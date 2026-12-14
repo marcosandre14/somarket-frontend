@@ -24,6 +24,8 @@ import "./App.css";
 const AUTH_STORAGE_KEY = "somarket_auth_user";
 const SEARCH_QUERY_STORAGE_KEY = "somarket_last_query";
 const SEARCH_RESULTS_STORAGE_KEY = "somarket_search_results";
+const PERSONAL_LISTS_STORAGE_KEY = "somarket_personal_lists";
+const PRICE_HISTORY_STORAGE_KEY = "somarket_price_history";
 
 const INITIAL_PERSONAL_LISTS = [
   {
@@ -52,6 +54,7 @@ const INITIAL_SHARED_LISTS = [
         category: "Mercearia e despensa",
         subcategory: "Óleos e azeites",
         checked: false,
+        unavailable: false,
       },
       {
         id: "sh-2",
@@ -61,6 +64,7 @@ const INITIAL_SHARED_LISTS = [
         category: "Mercearia e despensa",
         subcategory: "Arroz",
         checked: false,
+        unavailable: false,
       },
       {
         id: "sh-3",
@@ -70,6 +74,7 @@ const INITIAL_SHARED_LISTS = [
         category: "Limpeza doméstica",
         subcategory: "Detergente da loiça",
         checked: false,
+        unavailable: false,
       },
     ],
   },
@@ -89,6 +94,7 @@ const INITIAL_SHARED_LISTS = [
         category: "Talho e carnes",
         subcategory: "Frango e peru",
         checked: false,
+        unavailable: false,
       },
       {
         id: "sh-5",
@@ -98,10 +104,21 @@ const INITIAL_SHARED_LISTS = [
         category: "Padaria e pastelaria",
         subcategory: "Pão",
         checked: false,
+        unavailable: false,
       },
     ],
   },
 ];
+
+// Normaliza o nome do produto para associar o mesmo histórico de preço entre compras
+function normalizeProductKey(name) {
+  return String(name || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
 
 // Guarda de rota: envia para /entrar se não houver sessão ativa
 function ProtectedRoute({ isLoggedIn, children }) {
@@ -120,11 +137,73 @@ function App() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [personalLists, setPersonalLists] = useState(INITIAL_PERSONAL_LISTS);
-  const [activeListId, setActiveListId] = useState(
-    INITIAL_PERSONAL_LISTS[0].id,
-  );
+  // Carrega listas pessoais guardadas no navegador
+  const [personalLists, setPersonalLists] = useState(() => {
+    try {
+      const saved = localStorage.getItem(PERSONAL_LISTS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
+      }
+    } catch {
+      // Ignora falhas de armazenamento
+    }
+    return INITIAL_PERSONAL_LISTS;
+  });
+
+  const [activeListId, setActiveListId] = useState(() => {
+    try {
+      const saved = localStorage.getItem(PERSONAL_LISTS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed[0].id;
+        }
+      }
+    } catch {
+      // Ignora falhas de armazenamento
+    }
+    return INITIAL_PERSONAL_LISTS[0].id;
+  });
+
   const [sharedLists] = useState(INITIAL_SHARED_LISTS);
+
+  // Histórico de preços por nome normalizado de produto: { [key]: number }
+  const [priceHistory, setPriceHistory] = useState(() => {
+    try {
+      const saved = localStorage.getItem(PRICE_HISTORY_STORAGE_KEY);
+      const parsed = saved ? JSON.parse(saved) : {};
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+      return {};
+    }
+  });
+
+  // Persiste listas pessoais no localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        PERSONAL_LISTS_STORAGE_KEY,
+        JSON.stringify(personalLists),
+      );
+    } catch {
+      // Ignora falhas de armazenamento
+    }
+  }, [personalLists]);
+
+  // Persiste histórico de preços no localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        PRICE_HISTORY_STORAGE_KEY,
+        JSON.stringify(priceHistory),
+      );
+    } catch {
+      // Ignora falhas de armazenamento
+    }
+  }, [priceHistory]);
 
   // Carrega utilizador guardado no navegador
   const [currentUser, setCurrentUser] = useState(() => {
@@ -186,6 +265,26 @@ function App() {
 
   const activeList =
     personalLists.find((list) => list.id === activeListId) || personalLists[0];
+
+  // Guarda ou atualiza o preço de referência para um produto
+  const saveProductPriceToHistory = (productName, price) => {
+    const numericPrice = Number(price);
+    const key = normalizeProductKey(productName);
+    if (!key || !Number.isFinite(numericPrice) || numericPrice <= 0) return;
+
+    setPriceHistory((prev) => ({
+      ...prev,
+      [key]: numericPrice,
+    }));
+  };
+
+  // Busca o último preço salvo para um produto (se existir)
+  const getSavedPriceForProduct = (productName) => {
+    const key = normalizeProductKey(productName);
+    if (!key) return 0;
+    const saved = Number(priceHistory[key]);
+    return Number.isFinite(saved) && saved > 0 ? saved : 0;
+  };
 
   const handleToggleTheme = () => {
     setTheme((prevTheme) => (prevTheme === "light" ? "dark" : "light"));
@@ -269,11 +368,27 @@ function App() {
     }
   };
 
+  // Adiciona item à lista ativa e reaproveita o último preço salvo caso o preço venha zerado
   const handleAddItem = (newItem) => {
+    const incomingPrice = Number(newItem.price) || 0;
+    const resolvedPrice =
+      incomingPrice > 0 ? incomingPrice : getSavedPriceForProduct(newItem.name);
+
+    const preparedItem = {
+      ...newItem,
+      price: resolvedPrice,
+      photoUrl: newItem.photoUrl || "",
+      unavailable: false,
+    };
+
+    if (incomingPrice > 0) {
+      saveProductPriceToHistory(newItem.name, incomingPrice);
+    }
+
     setPersonalLists((prevLists) =>
       prevLists.map((list) =>
         list.id === activeList.id
-          ? { ...list, items: [newItem, ...list.items] }
+          ? { ...list, items: [preparedItem, ...list.items] }
           : list,
       ),
     );
@@ -282,17 +397,20 @@ function App() {
   const handleAddSearchProductToList = (product) => {
     const quantity = Number(product.selectedQuantity) || 1;
     const price = Number(product.selectedPrice) || 0;
+    const displayName = product.quantity
+      ? `${product.name} (${product.quantity})`
+      : product.name;
 
     const newItem = {
       id: `${product.id}-${Date.now()}`,
-      name: product.quantity
-        ? `${product.name} (${product.quantity})`
-        : product.name,
+      name: displayName,
       price,
       quantity,
       category: product.category || "Catálogo Open Food Facts",
       subcategory: product.brand || "Geral",
       checked: false,
+      unavailable: false,
+      photoUrl: "",
     };
 
     handleAddItem(newItem);
@@ -311,6 +429,79 @@ function App() {
     );
   };
 
+  // Marca o item como "Não tinha" para ficar separado embaixo e visível ao chegar em casa
+  const handleMarkItemUnavailable = (itemId) => {
+    setPersonalLists((prevLists) =>
+      prevLists.map((list) =>
+        list.id === activeList.id
+          ? {
+              ...list,
+              items: list.items.map((item) =>
+                item.id === itemId
+                  ? { ...item, unavailable: true, checked: false }
+                  : item,
+              ),
+            }
+          : list,
+      ),
+    );
+  };
+
+  // Restaura um item de "Não tinha" de volta para a lista ativa de compras
+  const handleRestoreUnavailableItem = (itemId) => {
+    setPersonalLists((prevLists) =>
+      prevLists.map((list) =>
+        list.id === activeList.id
+          ? {
+              ...list,
+              items: list.items.map((item) =>
+                item.id === itemId
+                  ? { ...item, unavailable: false, checked: false }
+                  : item,
+              ),
+            }
+          : list,
+      ),
+    );
+  };
+
+  // Confirma item no Modo Mercado: atualiza quantidade, preço, foto opcional e guarda preço no histórico
+  const handleConfirmMarketItem = (itemId, { quantity, price, photoUrl }) => {
+    const safeQty = Math.max(1, Math.min(99, Number(quantity) || 1));
+    const parsedPrice = Number(price);
+    const safePrice =
+      Number.isFinite(parsedPrice) && parsedPrice >= 0 ? parsedPrice : 0;
+
+    let targetItemName = "";
+
+    setPersonalLists((prevLists) =>
+      prevLists.map((list) => {
+        if (list.id !== activeList.id) return list;
+
+        return {
+          ...list,
+          items: list.items.map((item) => {
+            if (item.id !== itemId) return item;
+            targetItemName = item.name;
+            return {
+              ...item,
+              quantity: safeQty,
+              price: safePrice,
+              photoUrl: photoUrl !== undefined ? photoUrl : item.photoUrl || "",
+              checked: true,
+              unavailable: false,
+            };
+          }),
+        };
+      }),
+    );
+
+    if (safePrice > 0 && targetItemName) {
+      saveProductPriceToHistory(targetItemName, safePrice);
+    }
+  };
+
+  // Alterna marcação simples (usado para desmarcar um item que já estava no carrinho)
   const handleToggleCheckItem = (itemId) => {
     setPersonalLists((prevLists) =>
       prevLists.map((list) =>
@@ -403,7 +594,11 @@ function App() {
       shareCode: sharedList.shareCode,
       isOwner: false,
       sharedBy: sharedList.owner,
-      items: sharedList.items.map((item) => ({ ...item, checked: false })),
+      items: sharedList.items.map((item) => ({
+        ...item,
+        checked: false,
+        unavailable: false,
+      })),
     };
 
     setPersonalLists((prevLists) => [importedList, ...prevLists]);
@@ -507,8 +702,12 @@ function App() {
               <MarketPage
                 listTitle={activeList.title}
                 items={activeList.items}
+                priceHistory={priceHistory}
+                onConfirmMarketItem={handleConfirmMarketItem}
                 onToggleCheckItem={handleToggleCheckItem}
                 onClearChecks={handleClearChecks}
+                onMarkItemUnavailable={handleMarkItemUnavailable}
+                onRestoreUnavailableItem={handleRestoreUnavailableItem}
               />,
             )}
           </ProtectedRoute>
@@ -542,7 +741,6 @@ function App() {
         }
       />
 
-      {/* Alteração desta etapa: passa activeListTitle para ProductSearchSection */}
       <Route
         path='/sugestoes'
         element={
