@@ -1,0 +1,78 @@
+.app {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-bg-page);
+  color: var(--color-text-primary);
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  box-sizing: border-box;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+
+/* Garante que o conteúdo principal ocupa o espaço disponível entre Header e Footer */
+.app__content-wrapper {
+  flex: 1;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Vista base para rotas secundárias ainda em desenvolvimento */
+.app__placeholder-view {
+  flex: 1;
+  max-width: 1140px;
+  width: 100%;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 28px 24px 56px;
+  box-sizing: border-box;
+}
+
+.app__placeholder-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  background-color: var(--color-surface-card);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow-subtle);
+}
+
+.app__placeholder-title {
+  margin: 0 0 10px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-green-primary);
+}
+
+.app__placeholder-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+/* Reserva espaço inferior no mobile para não ficar sob a barra de navegação inferior */
+@media screen and (max-width: 767px) {
+  .app {
+    padding-bottom: calc(var(--bottom-nav-height) + 20px);
+  }
+
+  .app__placeholder-view {
+    padding: 18px 16px 32px;
+  }
+
+  .app__placeholder-card {
+    padding: 20px;
+  }
+}

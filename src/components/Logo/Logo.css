@@ -1,0 +1,37 @@
+/* Bloco BEM: somarket-logo — Marca inspirada no logo e ícone criados no Stitch */
+.somarket-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--color-text-primary);
+}
+
+.somarket-logo__mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: var(--color-green-primary);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-subtle);
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.somarket-logo:hover .somarket-logo__mark {
+  transform: translateY(-1px) scale(1.03);
+}
+
+.somarket-logo__wordmark {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--color-text-primary);
+}

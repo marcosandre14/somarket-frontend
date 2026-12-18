@@ -1,0 +1,140 @@
+.footer {
+  width: 100%;
+  padding: 14px 24px 24px;
+  margin-top: auto;
+}
+
+.footer__container {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  background-color: var(--color-surface-card);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.footer__brand {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.footer__title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.footer__tagline {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.footer__links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+}
+
+.footer__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  background-color: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-subtle);
+  transition:
+    color 0.16s ease,
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    transform 0.14s ease;
+}
+
+.footer__link:hover {
+  color: var(--color-green-primary);
+  border-color: var(--color-green-primary);
+  transform: translateY(-1px);
+}
+
+.footer__link:active {
+  transform: scale(0.97);
+}
+
+.footer__link_github {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.footer__github-icon {
+  flex-shrink: 0;
+}
+
+.footer__bottom {
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.footer__copyright,
+.footer__meta {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.footer__copyright strong {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.footer__api-link {
+  color: var(--color-green-primary);
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+}
+
+.footer__api-link:hover {
+  text-decoration: underline;
+  opacity: 0.88;
+}
+
+@media screen and (max-width: 640px) {
+  .footer {
+    padding: 10px 16px 24px;
+  }
+
+  .footer__container {
+    padding: 14px 16px;
+    gap: 10px;
+  }
+}
