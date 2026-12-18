@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { NavLink, useLocation, useNavigate, useParams } from "react-router-dom";
+import ConfirmModal from "../ConfirmModal/ConfirmModal";
 import { formatCurrency } from "../../utils/formatCurrency";
 import "./ListsPage.css";
 
@@ -37,6 +38,8 @@ function ListsPage({
 }) {
   const [newListTitle, setNewListTitle] = useState("");
   const [shareFeedback, setShareFeedback] = useState("");
+  // Guarda a lista selecionada para eliminação (abre o ConfirmModal quando não é null)
+  const [listToDelete, setListToDelete] = useState(null);
   const location = useLocation();
   const navigate = useNavigate();
   const { shareCode } = useParams();
@@ -83,16 +86,19 @@ function ListsPage({
     navigate("/");
   };
 
+  // Abre o modal de confirmação integrado em vez de usar window.confirm
   const handleDeleteClick = (list) => {
     if (!list.isOwner || typeof onDeleteList !== "function") return;
+    setListToDelete(list);
+  };
 
-    const confirmed = window.confirm(
-      `Tem a certeza de que pretende eliminar a lista "${list.title}"?`,
-    );
-    if (!confirmed) return;
+  // Executa a eliminação apenas após confirmação no modal
+  const handleConfirmDelete = () => {
+    if (!listToDelete) return;
+    onDeleteList(listToDelete.id);
+    setShareFeedback(`Lista "${listToDelete.title}" eliminada.`);
+    setListToDelete(null);
 
-    onDeleteList(list.id);
-    setShareFeedback(`Lista "${list.title}" eliminada.`);
     setTimeout(() => {
       setShareFeedback("");
     }, 4000);
@@ -338,6 +344,17 @@ function ListsPage({
           })}
         </div>
       )}
+
+      {/* Modal React de confirmação para eliminar lista */}
+      <ConfirmModal
+        isOpen={Boolean(listToDelete)}
+        title='Eliminar lista'
+        message={`Tem a certeza de que pretende eliminar a lista "${listToDelete?.title || ""}"? Esta ação não pode ser desfeita.`}
+        confirmLabel='Eliminar'
+        cancelLabel='Cancelar'
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setListToDelete(null)}
+      />
     </section>
   );
 }

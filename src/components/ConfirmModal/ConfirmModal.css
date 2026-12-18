@@ -1,0 +1,94 @@
+/* Fundo escurecido que cobre o ecrã inteiro atrás do modal */
+.confirm-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  padding: 20px;
+  background-color: rgba(9, 15, 11, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Cartão central do modal de confirmação */
+.confirm-modal__card {
+  width: 100%;
+  max-width: 420px;
+  background-color: var(--color-surface-card);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  box-shadow: var(--shadow-floating);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Título do modal */
+.confirm-modal__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+/* Mensagem explicativa da ação */
+.confirm-modal__message {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+
+/* Área dos botões alinhada à direita */
+.confirm-modal__actions {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Base comum dos botões do modal */
+.confirm-modal__btn {
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    transform 0.12s ease;
+}
+
+.confirm-modal__btn:active {
+  transform: scale(0.97);
+}
+
+/* Botão secundário (Cancelar) */
+.confirm-modal__btn_cancel {
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-surface-elevated);
+  color: var(--color-text-primary);
+}
+
+.confirm-modal__btn_cancel:hover {
+  border-color: var(--color-green-primary);
+  color: var(--color-green-primary);
+}
+
+/* Botão destrutivo (Eliminar) */
+.confirm-modal__btn_danger {
+  border: 1px solid var(--color-danger);
+  background-color: var(--color-danger);
+  color: #ffffff;
+}
+
+.confirm-modal__btn_danger:hover {
+  opacity: 0.9;
+}

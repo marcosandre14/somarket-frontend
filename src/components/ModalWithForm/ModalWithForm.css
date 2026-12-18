@@ -409,6 +409,15 @@
   color: rgba(247, 243, 233, 0.84);
 }
 
+/* Nota informando que o login social é demonstrativo nesta etapa */
+.auth-social__note {
+  margin: 2px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: center;
+  color: #55625a;
+}
+
 /* Mobile: coluna única e faixa fora da área visível para não cobrir o cartão */
 @media screen and (max-width: 760px) {
   .auth-modal {

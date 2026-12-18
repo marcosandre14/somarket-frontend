@@ -11,9 +11,9 @@ const PILLARS = [
   {
     number: "02",
     tag: "Casa e mercado ligados",
-    title: "Listas partilhadas em tempo real",
+    title: "Listas partilhadas (demonstração)",
     description:
-      "Ideal para organizar compras em família ou em equipa: todos acompanham o que falta e evitam compras duplicadas.",
+      "Simula a organização de compras em família ou em equipa com dados locais até à sincronização entre utilizadores no back-end.",
   },
   {
     number: "03",
@@ -46,9 +46,11 @@ function About() {
           </p>
 
           <p className='about__text'>
-            Com as <strong>listas partilhadas</strong>, familiares ou membros da
-            mesma casa mantêm os itens sempre sincronizados, evitam
-            esquecimentos e alinham prioridades antes mesmo de sair de casa.
+            Com as{" "}
+            <strong>listas partilhadas (em modo de demonstração local)</strong>,
+            pode explorar como familiares ou membros da mesma casa acompanham os
+            itens, evitam esquecimentos e alinham prioridades antes mesmo de
+            sair de casa.
           </p>
 
           <p className='about__text'>

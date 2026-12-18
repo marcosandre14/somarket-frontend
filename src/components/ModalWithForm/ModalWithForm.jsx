@@ -151,7 +151,7 @@ function ModalWithForm({
     }
   };
 
-  // Botões de entrada rápida com Google e GitHub
+  // Botões de entrada rápida com Google e GitHub (modo demonstrativo no front-end)
   const renderSocialButtons = () => (
     <div className='auth-social'>
       <div className='auth-social__divider'>
@@ -197,6 +197,11 @@ function ModalWithForm({
           <span>GitHub</span>
         </button>
       </div>
+
+      <p className='auth-social__note'>
+        Acesso via Google e GitHub em modo de demonstração (integração OAuth
+        prevista na etapa de back-end).
+      </p>
     </div>
   );
 

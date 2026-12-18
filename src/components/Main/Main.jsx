@@ -73,6 +73,8 @@ function Main({
   const [autoSuggestedLabel, setAutoSuggestedLabel] = useState("");
   const [price, setPrice] = useState("");
   const [quantity, setQuantity] = useState("1");
+  // Guarda a mensagem de erro caso o utilizador tente submeter dados inválidos
+  const [formError, setFormError] = useState("");
   const [budgetReference, setBudgetReference] = useState(
     String(DEFAULT_BUDGET),
   );
@@ -83,6 +85,7 @@ function Main({
   const handleNameChange = (event) => {
     const nextName = event.target.value;
     setName(nextName);
+    if (formError) setFormError("");
 
     if (nextName.trim().length >= 2) {
       const suggestion = suggestCategoryAndSubcategory(nextName);
@@ -114,15 +117,23 @@ function Main({
     const numericPrice = Number.parseFloat(price);
     const numericQty = Number.parseInt(quantity, 10);
 
-    if (
-      !trimmedName ||
-      Number.isNaN(numericPrice) ||
-      numericPrice < 0 ||
-      Number.isNaN(numericQty) ||
-      numericQty < 1
-    ) {
+    // Validação com feedback claro para o utilizador
+    if (!trimmedName) {
+      setFormError("Por favor, indique o nome do produto.");
       return;
     }
+
+    if (price === "" || Number.isNaN(numericPrice) || numericPrice < 0) {
+      setFormError("Introduza um preço válido (igual ou superior a 0 €).");
+      return;
+    }
+
+    if (Number.isNaN(numericQty) || numericQty < 1) {
+      setFormError("A quantidade deve ser de pelo menos 1 unidade.");
+      return;
+    }
+
+    setFormError("");
 
     const finalCategory = category || inferCategory(trimmedName);
     const finalSubcategory =
@@ -231,7 +242,7 @@ function Main({
 
       <div className='main__layout'>
         <div className='main__workspace'>
-          <form className='main__form' onSubmit={handleSubmit}>
+          <form className='main__form' onSubmit={handleSubmit} noValidate>
             <div className='main__field main__field_wide'>
               <label htmlFor='product-name' className='main__label'>
                 Produto
@@ -302,7 +313,10 @@ function Main({
                 className='main__input main__input_mono'
                 placeholder='1.85'
                 value={price}
-                onChange={(event) => setPrice(event.target.value)}
+                onChange={(event) => {
+                  setPrice(event.target.value);
+                  if (formError) setFormError("");
+                }}
               />
             </div>
 
@@ -316,9 +330,18 @@ function Main({
                 min='1'
                 className='main__input main__input_mono'
                 value={quantity}
-                onChange={(event) => setQuantity(event.target.value)}
+                onChange={(event) => {
+                  setQuantity(event.target.value);
+                  if (formError) setFormError("");
+                }}
               />
             </div>
+
+            {formError && (
+              <p className='main__form-error' role='alert'>
+                {formError}
+              </p>
+            )}
 
             <button type='submit' className='main__submit main__submit_form'>
               + Adicionar item
